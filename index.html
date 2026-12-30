@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Framewise is a camera, composition guide and film editor that works locally in your browser.">
+<title>Framewise · Camera</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="atStart">
+<svg id="icons" aria-hidden="true" width="0" height="0" style="position:absolute"></svg>
+<header id="header">
+  <button class="brand" data-act="home" aria-label="Framewise camera"><img src="icon.svg" alt="" width="36" height="36">Framewise</button>
+  <nav aria-label="Main">
+    <button data-act="home" id="cameraTab" class="active" data-icon="camera">Camera</button>
+    <button data-act="gallery" id="libraryTab" data-icon="gallery">Library</button>
+  </nav>
+  <div class="actions">
+    <button class="import btn" data-act="import" data-icon="upload">Import photo</button>
+    <button class="icon" data-act="settings" aria-label="Settings" data-icon="settings"></button>
+  </div>
+</header>
+<main>
+<section id="capture" class="idle" aria-label="Camera">
+  <div class="mobile topbar">
+   <button data-act="ratio" class="ratio"></button>
+   <div class="flex"></div>
+   <button class="icon" data-act="torch" data-icon="flashOff" aria-label="Camera light" hidden></button>
+   <button class="icon" id="liveControls" aria-controls="exposureStrip meterPanel" data-act="toggleReadout" data-icon="aperture" aria-label="Camera controls"></button>
+   <button class="icon" data-act="settings" data-icon="more" aria-label="Settings and more"></button>
+  </div>
+  <div class="workspace">
+    <div class="shoot">
+      <div id="viewBox">
+        <div id="view">
+          <video id="video" muted autoplay playsinline aria-hidden="true"></video>
+          <canvas id="sensor" aria-label="Tap the camera view to place a yellow frame. Move your phone to centre the frame and hold still to zoom."></canvas>
+          <canvas id="horizon" aria-hidden="true"></canvas>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <div id="welcome">
+            <div class="sight">
+             <div class="optic" aria-hidden="true"><svg viewBox="0 0 192 192">
+               <defs>
+                <linearGradient id="housing" x1="0" x2="0.38" y1="0" y2="1"><stop stop-color="#51555d"/><stop offset=".48" stop-color="#252830"/><stop offset="1" stop-color="#101114"/></linearGradient>
+                <linearGradient id="blade" x1=".25" y1=".1" x2=".7" y2="1"><stop stop-color="#464952"/><stop offset="1" stop-color="#1e2026"/></linearGradient>
+                <radialGradient id="lens" cx=".38" cy=".22" r=".8"><stop stop-color="#405057"/><stop offset=".42" stop-color="#11151d"/><stop offset=".78" stop-color="#08090b"/><stop offset="1" stop-color="#39313b"/></radialGradient>
+                <clipPath id="irisCut"><circle cx="96" cy="96" r="52"/></clipPath>
+               </defs>
+               <g stroke="#ffd64a" fill="none" stroke-width="3" stroke-linecap="round"><path d="M13 33V22q0-9 9-9h11M159 13h11q9 0 9 9v11M179 159v11q0 9-9 9h-11M33 179H22q-9 0-9-9v-11"/></g>
+               <circle cx="96" cy="96" r="78" fill="url(#housing)" stroke="#090a0c" stroke-width="2"/>
+               <circle cx="96" cy="96" r="75" fill="#121316" stroke="#666972" stroke-width=".6"/>
+               <circle cx="96" cy="96" r="69" fill="none" stroke="#53555d" stroke-width="6" pathLength="360" stroke-dasharray="0.9 3.1"/>
+               <circle cx="96" cy="96" r="62" fill="url(#housing)" stroke="#050506" stroke-width="1.5"/>
+               <circle cx="96" cy="96" r="57" fill="url(#lens)" stroke="#09090b" stroke-width="3"/>
+               <g clip-path="url(#irisCut)" stroke="#121419" stroke-width="1.2"><path fill="url(#blade)" d="M85.03 77H160L111.5455 31.074Z" transform="rotate(0 96 96)"/><path fill="url(#blade)" d="M85.03 77H160L111.5455 31.074Z" transform="rotate(60 96 96)"/><path fill="url(#blade)" d="M85.03 77H160L111.5455 31.074Z" transform="rotate(120 96 96)"/><path fill="url(#blade)" d="M85.03 77H160L111.5455 31.074Z" transform="rotate(180 96 96)"/><path fill="url(#blade)" d="M85.03 77H160L111.5455 31.074Z" transform="rotate(240 96 96)"/><path fill="url(#blade)" d="M85.03 77H160L111.5455 31.074Z" transform="rotate(300 96 96)"/></g>
+               <circle cx="96" cy="96" r="52" fill="none" stroke="#737978" stroke-opacity=".33"/>
+               <circle cx="96" cy="96" r="18" fill="url(#lens)"/>
+               <ellipse cx="90" cy="89" rx="6" ry="3" transform="rotate(-28 90 89)" fill="#e0fff8" opacity=".45"/>
+               <circle cx="102" cy="105" r="2.4" fill="#f9df92" opacity=".45"/>
+               <path d="M96 24v8" stroke="#ffd64a" stroke-width="2.5" stroke-linecap="round"/>
+             </svg></div>
+             <h1>Find your frame</h1>
+             <p id="intro">Tap a subject or try Suggest.<br>Centre the yellow frame to zoom.</p>
+             <button id="openLive" class="btn primary" data-act="device" data-icon="camera">Open camera</button>
+             <div class="alternatives"><button data-act="import" data-icon="image">Import photo</button><button data-act="demo" data-icon="play">Try demo</button></div>
+            </div>
+          </div>
+          <div id="frameLabel" aria-hidden="true" hidden></div>
+          <div id="levelTip" hidden></div>
+          <div id="count" hidden></div>
+          <div id="flash"></div>
+        </div>
+        <div class="hud">
+          <button id="sourceBtn" data-act="source"></button>
+          <div class="flex"></div>
+          <button id="expandedSuggest" data-act="magic" class="glass" aria-label="Suggest frame"></button>
+          <button id="levelEnable" data-act="motion" class="glass" data-icon="target" hidden>Enable level</button>
+          <button class="glass icon desktop" data-act="grid" data-icon="grid" aria-label="Show or hide grid"></button>
+          <button class="glass icon desktop" id="expandView" data-act="expand" data-icon="expand" aria-label="Expand viewfinder"></button>
+        </div>
+        <div class="activeTools">
+          <button class="glass" data-act="clearPose" id="removePose" aria-label="Remove pose guide" hidden></button>
+          <button class="glass" data-act="clearLook" id="removeLook" aria-label="Remove film look" hidden></button>
+        </div>
+        <div id="readyPill" hidden></div>
+        <label id="poseFade" hidden><span data-icon="compare"></span><input id="fadeSlider" type="range" min="10" max="100" aria-label="Pose opacity"></label>
+        <div id="zoom"><div id="stops"></div>
+          <button class="mobile flipCam icon" id="flipCam" data-act="device" data-icon="flip" aria-label="Flip camera"></button>
+        </div>
+        <div id="exposureStrip" role="group" aria-label="Live exposure" hidden>
+          <button id="stripAuto" data-act="meterAuto" aria-label="Reset to automatic exposure" aria-pressed="true">AUTO</button>
+          <span class="exposureDivider" aria-hidden="true"></span>
+          <button id="stripSpeed" data-act="editReading" data-val="exposureTime" title="Shutter speed" aria-label="Shutter speed">—</button>
+          <button id="stripISO" data-act="editReading" data-val="iso" title="ISO">ISO —</button>
+          <button id="stripEV" data-act="editReading" data-val="bias" title="Exposure compensation" aria-label="Exposure compensation">±0</button>
+        </div>
+        <div id="meterPanel" hidden></div>
+      </div>
+      <div id="hints"><div id="coach" role="status"></div></div>
+      <div class="mobile quick" aria-label="Shooting tools">
+        <button id="timerQuick" data-act="timer" data-icon="timer" aria-label="Self timer">Timer</button>
+        <button data-act="poses" data-icon="pose" aria-label="Pose guides">Poses</button>
+      </div>
+      <div class="captureBar">
+        <button id="last" data-act="gallery" aria-label="Open library" class="thumb mobile" data-icon="gallery"></button>
+        <button class="camAction desktop" data-act="device" id="deviceBtn"></button>
+        <button class="shutter" data-act="capture" aria-label="Capture photo and edit" title="Capture photo and edit (Space)"></button>
+        <button class="camAction desktop" data-act="timer" id="timer"></button>
+        <button class="mobile" id="magic" data-act="magic" aria-label="Suggest frame"></button>
+      </div>
+    </div>
+    <aside class="panel desktop">
+      <div class="previewTop"><h2 id="previewTitle">Frame preview</h2><button data-act="ratio" class="ratio"></button></div>
+      <div id="previewBox"><canvas id="preview" aria-label="Selected frame preview"></canvas></div>
+      <div class="frameActions">
+        <button id="auto" class="primary btn" data-act="scan" data-icon="spark">Suggest frame</button>
+        <button id="endFrame" class="btn icon" data-act="dismissFrame" data-icon="close" aria-label="Close framing guide" title="Close framing guide" hidden></button>
+      </div>
+      <div class="rule"></div>
+      <div class="evLabel"><span data-icon="sun">Exposure</span><button id="resetEv" data-act="resetev" aria-label="Reset exposure">0.0</button></div>
+      <input id="ev" type="range" min="-2" max="2" step=".1" value="0" aria-label="Exposure">
+      <div class="options">
+        <button data-act="poses" data-icon="pose">Pose guide<span id="poseLabel">Off</span></button>
+        <button data-act="looks" data-icon="film">Film look<span id="lookLabel">Original</span></button>
+        <button data-act="controls" data-icon="sliders">Controls<span id="ctrlLabel"></span></button>
+      </div>
+    </aside>
+  </div>
+</section>
+<section id="library" hidden>
+  <div class="libraryHead">
+    <button class="cameraExit" id="libraryExit" data-act="toCamera" data-icon="close" aria-label="Close library and return to camera">Camera</button>
+    <div class="libraryTitle"><h1>Library</h1><p id="libInfo"></p></div>
+    <div class="libraryActions"><button class="icon" id="selectMultiple" data-act="selectMultiple" data-icon="circled" aria-label="Select photos"></button>
+      <button class="libraryImport" data-act="import" data-icon="plus" aria-label="Import photo">Import</button></div>
+  </div>
+  <div class="selectHead" id="selectHead" hidden>
+    <button data-act="stopSelection">Cancel</button><b id="selectedCount" aria-live="polite"></b><button id="selectAll" data-act="selectAll">All</button>
+  </div>
+  <div id="photos"></div>
+  <div class="selectFoot" id="selectFoot" hidden>
+    <button class="icon" id="shareMany" data-act="shareMany" data-icon="upload" aria-label="Share selected photos"></button>
+    <button class="btn primary" id="saveMany" data-act="saveMany">Download</button>
+    <button class="icon" id="removeMany" data-act="removeMany" data-icon="trash" aria-label="Delete selected photos"></button>
+  </div>
+</section>
+<section id="viewer" hidden>
+  <div class="photoHead">
+    <button class="icon" data-act="gallery" aria-label="Back to library" data-icon="right"></button>
+    <h2 id="shotDate"></h2>
+    <button class="icon" data-act="photoMenu" data-icon="more" aria-label="Photo options"></button>
+    <button class="icon" id="downloadShot" data-act="downloadShot" data-icon="download" aria-label="Download JPEG"></button>
+    <button class="icon" data-act="delete" data-icon="trash" aria-label="Delete photo"></button>
+  </div>
+  <div id="shotImage"></div>
+  <div class="photoFoot">
+    <button data-act="instagram" data-icon="instagram" aria-label="Instagram share options">Instagram</button>
+    <button data-act="openShot" class="btn" data-icon="sliders">Edit</button>
+    <button id="shareShot" data-act="share" data-icon="upload">Share</button>
+  </div>
+</section>
+<section id="editor" hidden>
+  <div class="editLayout">
+    <div id="work">
+      <button class="cameraExit" id="editorExit" data-act="toCamera" data-icon="close" aria-label="Close editor and return to camera">Camera</button>
+      <button class="glass" id="dngBadge" data-act="rawInfo" aria-label="DNG original and preview details" hidden></button>
+      <span id="beforeLabel" hidden>Before</span>
+      <canvas id="result" aria-label="Edited photo"></canvas>
+      <canvas id="curveGraph" width="640" height="640" hidden aria-label="Tone curve. Drag the five control points."></canvas>
+      <button id="compare" class="glass icon" aria-label="Hold to see original" data-icon="compare" title="Hold to see original"></button>
+    </div>
+    <div class="editPanel">
+      <div class="editTitle desktop"><h2>Edit photo</h2><button class="icon" id="resetAll" data-act="reset" aria-label="Reset all edits" title="Reset all edits" data-icon="reset"></button></div>
+      <div id="tabs"></div>
+      <button id="clearTab" hidden data-act="clearTab">Reset</button>
+      <button class="autoEdits" id="autoEdits" data-act="editIdeas" hidden>
+        <span class="autoWord" data-icon="spark">Auto</span>
+        <canvas id="autoThumb" width="78" height="78" aria-hidden="true"></canvas>
+        <span class="pickCaption"><strong id="autoName">Finding edits…</strong><small id="autoHint">For this photo</small></span>
+        <span class="pickGo" data-icon="right"></span>
+      </button>
+      <section id="autoTray" aria-label="Suggested edits" hidden>
+        <div class="pickHeading"><span data-icon="spark">Auto</span><span id="pickValues"></span><button class="icon" data-act="cancelIdea" data-icon="close" aria-label="Close preview"></button></div>
+        <div id="pickPhotos"></div>
+        <p id="pickWhy" aria-live="polite"></p>
+      </section>
+      <div id="tools"></div>
+      <section id="reframeTools" hidden aria-label="Reframe original">
+        <div class="cropHead"><strong>Reframe</strong><span id="cropSize"></span></div>
+        <div id="cropRatios"></div>
+        <label class="range"><span>Crop size</span><input type="range" id="cropScale" min="125" max="1000" step="1" value="1000" aria-label="Crop size"></label>
+        <p>Drag the box to move it or pull a corner to resize.</p>
+      </section>
+      <div id="reframeActions" class="editBar" hidden>
+        <button class="btn soft" data-act="cancelCrop">Cancel</button>
+        <button class="btn primary" data-icon="check" data-act="applyCrop">Apply crop</button>
+      </div>
+      <div id="pickActions" class="editBar" hidden>
+        <button data-act="cancelIdea" class="btn soft">Cancel</button>
+        <button data-act="applyIdea" class="btn primary" data-icon="check">Apply</button>
+      </div>
+      <div class="editBar" id="editActions">
+        <button class="btn soft" id="back" data-act="back">Back</button>
+        <button class="icon" data-act="undo" data-icon="undo" aria-label="Undo"></button>
+        <button class="icon" data-act="redo" data-icon="redo" aria-label="Redo"></button>
+        <button class="btn primary" data-act="save" data-icon="check">Save</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<input hidden type="file" accept="image/*,.dng" id="importFile">
+<input hidden type="file" multiple id="rawFile" aria-label="Original DNG and optional JPEG">
+<input hidden type="file" accept="image/jpeg,.jpg,.jpeg" id="pairedFile" aria-label="Matching JPEG">
+<input hidden type="file" accept="image/*" id="poseFile">
+<img hidden id="sample" src="positano.jpg" alt="">
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheetHead">
+    <button class="icon" id="sheetBack" aria-label="Back to previous menu" data-act="parentMenu" data-icon="right" hidden></button>
+    <h2 id="sheetTitle"></h2>
+    <button class="icon" id="sheetClose" aria-label="Close" data-act="close" data-icon="close"></button>
+  </div>
+  <div id="sheetBody"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript to use Framewise.</noscript>
+<script src="ui.js"></script>
+<script src="vision.js"></script>
+<script src="poses.js"></script>
+<script src="film.js"></script>
+<script src="advice.js"></script>
+<script src="level.js"></script>
+<script src="camera.js"></script>
+<script src="reframe.js"></script>
+<script src="studio.js"></script>
+<script src="raw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
